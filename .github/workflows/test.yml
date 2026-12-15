@@ -1,0 +1,21 @@
+name: Test cask
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  install:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tap this checkout
+        run: |
+          mkdir -p "$(brew --repository)/Library/Taps/rustyardorg"
+          ln -s "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/rustyardorg/homebrew-tap"
+      - run: brew audit --cask --strict rustyardorg/tap/rustyard
+      - run: brew install --cask rustyardorg/tap/rustyard
+      - run: rustyard --version
+      - run: rustyard search grep
+      - run: brew uninstall --cask rustyardorg/tap/rustyard
