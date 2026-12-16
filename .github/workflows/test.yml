@@ -14,6 +14,7 @@ jobs:
         run: |
           mkdir -p "$(brew --repository)/Library/Taps/rustyardorg"
           ln -s "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/rustyardorg/homebrew-tap"
+          brew trust --cask rustyardorg/tap/rustyard
       - run: brew audit --cask --strict rustyardorg/tap/rustyard
       - run: brew install --cask rustyardorg/tap/rustyard
       - run: rustyard --version
