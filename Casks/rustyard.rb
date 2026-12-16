@@ -12,16 +12,20 @@ cask "rustyard" do
     strategy :github_latest
   end
 
-  depends_on macos: ">= :big_sur"
+  depends_on macos: :big_sur
 
   app "Rustyard.app"
   binary "#{appdir}/Rustyard.app/Contents/MacOS/rustyard"
 
   # Ad-hoc signed, not notarized: clear quarantine so Gatekeeper lets it open.
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/Rustyard.app"]
+  postflight_steps do
+    if_path_exists "{{appdir}}/Rustyard.app" do
+      run "/usr/bin/xattr",
+          args: ["-dr", "com.apple.quarantine", "{{appdir}}/Rustyard.app"]
+    end
   end
+
+  uninstall quit: "io.github.rustyardorg.rustyard"
 
   # Only the cache. ~/Library/Application Support/rustyard holds the
   # applications Rustyard installed, so it is left alone.
