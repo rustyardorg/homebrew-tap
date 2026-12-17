@@ -12,7 +12,7 @@ cask "rustyard" do
     strategy :github_latest
   end
 
-  depends_on macos: :big_sur
+  depends_on :macos
 
   app "Rustyard.app"
   binary "#{appdir}/Rustyard.app/Contents/MacOS/rustyard"
