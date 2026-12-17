@@ -1,19 +1,39 @@
 name: Update cask
 
-# Runs on a schedule and when the rustyard Release workflow asks for it.
+# Started by the rustyard Release workflow right after a release is published.
+# The schedule is a fallback in case that dispatch did not run.
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency: update-cask
 
 jobs:
-  update:
+  # Cheap check on Linux: is there a release the cask does not point at yet?
+  check:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the cask with the latest release
+        id: bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "version=$(scripts/update-cask.sh)" >> "$GITHUB_OUTPUT"
+
+  # Only for a new release: bump, install and run it on macOS, then push.
+  # A cask that fails the test is never pushed.
+  update:
+    needs: check
+    if: needs.check.outputs.version != ''
+    runs-on: macos-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Point the cask at the latest release
@@ -21,7 +41,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: echo "version=$(scripts/update-cask.sh)" >> "$GITHUB_OUTPUT"
-      - name: Commit
+      - uses: ./.github/actions/test-cask
+        if: steps.bump.outputs.version != ''
+      - name: Commit and push
         if: steps.bump.outputs.version != ''
         run: |
           git config user.name "github-actions[bot]"
