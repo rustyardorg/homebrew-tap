@@ -1,0 +1,22 @@
+name: Test cask
+description: Audit, install, run and uninstall Casks/rustyard.rb from this checkout.
+
+runs:
+  using: composite
+  steps:
+    - name: Tap this checkout
+      shell: bash
+      run: |
+        mkdir -p "$(brew --repository)/Library/Taps/rustyardorg"
+        ln -sfn "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/rustyardorg/homebrew-tap"
+        brew trust --cask rustyardorg/tap/rustyard
+    - shell: bash
+      run: brew audit --cask --strict rustyardorg/tap/rustyard
+    - shell: bash
+      run: brew install --cask rustyardorg/tap/rustyard
+    - shell: bash
+      run: rustyard --version
+    - shell: bash
+      run: rustyard search grep
+    - shell: bash
+      run: brew uninstall --cask rustyardorg/tap/rustyard
