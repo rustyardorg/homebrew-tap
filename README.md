@@ -20,4 +20,4 @@ brew uninstall --cask rustyard
 - A Linux job compares the cask with the latest release. Only when it is behind does a macOS job check the zip against its `.sha256`, set the new `version` and `sha256`, and run the [cask test](.github/actions/test-cask/action.yml): `brew audit --strict`, install, `rustyard --version`, uninstall. The commit is pushed only if that test passes.
 - [`test.yml`](.github/workflows/test.yml) runs the same test on pushes and pull requests, and can be started by hand.
 
-The app is ad-hoc signed and not notarized, so the cask clears the quarantine flag after installing.
+Since 0.8.1 the app is signed with Skretteberg AS's Developer ID and notarized by Apple, so Gatekeeper opens it without help from the cask.
