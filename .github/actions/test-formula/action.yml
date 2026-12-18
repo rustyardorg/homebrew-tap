@@ -1,0 +1,26 @@
+name: Test formula
+description: Audit, install, run and uninstall Formula/rustyard-cli.rb from this checkout, on macOS or Linux.
+
+runs:
+  using: composite
+  steps:
+    - name: Homebrew on PATH
+      if: runner.os == 'Linux'
+      shell: bash
+      run: echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+    - name: Tap this checkout
+      shell: bash
+      run: |
+        mkdir -p "$(brew --repository)/Library/Taps/rustyardorg"
+        ln -sfn "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/rustyardorg/homebrew-tap"
+        brew trust --formula rustyardorg/tap/rustyard-cli
+    - shell: bash
+      run: brew audit --formula --strict rustyardorg/tap/rustyard-cli
+    - shell: bash
+      run: brew install --formula rustyardorg/tap/rustyard-cli
+    - shell: bash
+      run: brew test rustyardorg/tap/rustyard-cli
+    - shell: bash
+      run: rustyard search grep
+    - shell: bash
+      run: brew uninstall --formula rustyardorg/tap/rustyard-cli
