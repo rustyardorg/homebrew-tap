@@ -1,7 +1,8 @@
 name: Update cask
 
 # Started by the rustyard Release workflow right after a release is published.
-# The schedule is a fallback in case that dispatch did not run.
+# The schedule is a fallback in case that dispatch did not run. Updates the
+# rustyard cask and the rustyard-cli formula.
 on:
   schedule:
     - cron: "17 */6 * * *"
@@ -13,40 +14,68 @@ permissions:
 concurrency: update-cask
 
 jobs:
-  # Cheap check on Linux: is there a release the cask does not point at yet?
+  # Cheap check on Linux: is there a release the cask or formula does not
+  # point at yet?
   check:
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.bump.outputs.version }}
+      cask: ${{ steps.bump.outputs.cask }}
+      formula: ${{ steps.bump.outputs.formula }}
     steps:
       - uses: actions/checkout@v4
-      - name: Compare the cask with the latest release
+      - name: Compare the cask and formula with the latest release
         id: bump
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "version=$(scripts/update-cask.sh)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "cask=$(scripts/update-cask.sh)" >> "$GITHUB_OUTPUT"
+          echo "formula=$(scripts/update-formula.sh)" >> "$GITHUB_OUTPUT"
+
+  # The formula also installs on Linux. A formula that fails here is never pushed.
+  formula-linux:
+    needs: check
+    if: needs.check.outputs.formula != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Point the formula at the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/update-formula.sh
+      - uses: ./.github/actions/test-formula
 
   # Only for a new release: bump, install and run it on macOS, then push.
-  # A cask that fails the test is never pushed.
+  # A cask or formula that fails the test is never pushed.
   update:
-    needs: check
-    if: needs.check.outputs.version != ''
+    needs: [check, formula-linux]
+    if: >-
+      always() && needs.check.result == 'success'
+      && (needs.check.outputs.cask != '' || needs.check.outputs.formula != '')
+      && needs.formula-linux.result != 'failure' && needs.formula-linux.result != 'cancelled'
     runs-on: macos-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Point the cask at the latest release
+      - name: Point the cask and formula at the latest release
         id: bump
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "version=$(scripts/update-cask.sh)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "cask=$(scripts/update-cask.sh)" >> "$GITHUB_OUTPUT"
+          echo "formula=$(scripts/update-formula.sh)" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/test-cask
-        if: steps.bump.outputs.version != ''
+        if: steps.bump.outputs.cask != ''
+      - uses: ./.github/actions/test-formula
+        if: steps.bump.outputs.formula != ''
       - name: Commit and push
-        if: steps.bump.outputs.version != ''
+        if: steps.bump.outputs.cask != '' || steps.bump.outputs.formula != ''
+        env:
+          VERSION: ${{ steps.bump.outputs.cask || steps.bump.outputs.formula }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "rustyard ${{ steps.bump.outputs.version }}"
+          git add Casks
+          if [ -d Formula ]; then git add Formula; fi
+          git commit -m "rustyard $VERSION"
           git push
