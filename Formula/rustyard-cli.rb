@@ -10,23 +10,23 @@ class RustyardCli < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/rustyardorg/rustyard/releases/download/v0.35.0/rustyard-cli-v0.35.0-aarch64-apple-darwin.tar.gz"
-      sha256 "423e26fbd08ae7aa8a19f3681f84400400c1338d6eed15080d07eb8e7f8a8d02"
+      url "https://github.com/rustyardorg/rustyard/releases/download/v0.36.0/rustyard-cli-v0.36.0-aarch64-apple-darwin.tar.gz"
+      sha256 "150978f052e90f47178ee6b8c597316e6e01fcbbe616532f5dbafd9ca9b1bbf1"
     end
     on_intel do
-      url "https://github.com/rustyardorg/rustyard/releases/download/v0.35.0/rustyard-cli-v0.35.0-x86_64-apple-darwin.tar.gz"
-      sha256 "4ab122983b6f6bd1b3b4ac758ef63c101162db785206bb7ace0f6323d42f274c"
+      url "https://github.com/rustyardorg/rustyard/releases/download/v0.36.0/rustyard-cli-v0.36.0-x86_64-apple-darwin.tar.gz"
+      sha256 "fbdfcde42e9c899e2afc5f5f17e83287873e16712a016c0d9d41bbfce38b2ed5"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/rustyardorg/rustyard/releases/download/v0.35.0/rustyard-cli-v0.35.0-aarch64-unknown-linux-static.tar.gz"
-      sha256 "5284951a3c8d9c07d87a4b855e87471c9a0f07bc6155dfc19124ed7252308706"
+      url "https://github.com/rustyardorg/rustyard/releases/download/v0.36.0/rustyard-cli-v0.36.0-aarch64-unknown-linux-static.tar.gz"
+      sha256 "7ccbde6db065eb2adf43eec9cf3dcf72656d22f283691eafe3c5d7369b0cd373"
     end
     on_intel do
-      url "https://github.com/rustyardorg/rustyard/releases/download/v0.35.0/rustyard-cli-v0.35.0-x86_64-unknown-linux-static.tar.gz"
-      sha256 "0fff76847fa5bf814f11315f39791b9d376c0810d111de4f0df0798de8dcfb6e"
+      url "https://github.com/rustyardorg/rustyard/releases/download/v0.36.0/rustyard-cli-v0.36.0-x86_64-unknown-linux-static.tar.gz"
+      sha256 "b3505b650d2e2a9e986cfcc487e606a884cb3629eb590e19ee869978382c1dc4"
     end
   end
 
