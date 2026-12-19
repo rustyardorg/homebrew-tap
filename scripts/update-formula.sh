@@ -16,7 +16,7 @@ gh release download "$tag" -R rustyardorg/rustyard -p "rustyard-cli-$tag-*.tar.g
 
 asset() { echo "rustyard-cli-$tag-$1.tar.gz"; }
 sha() { cut -d' ' -f1 "$work/$(asset "$1").sha256"; }
-for target in aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu; do
+for target in aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-static x86_64-unknown-linux-static; do
   [ -f "$work/$(asset "$target").sha256" ] || exit 0
 done
 
@@ -44,12 +44,12 @@ class RustyardCli < Formula
 
   on_linux do
     on_arm do
-      url "$base/$(asset aarch64-unknown-linux-gnu)"
-      sha256 "$(sha aarch64-unknown-linux-gnu)"
+      url "$base/$(asset aarch64-unknown-linux-static)"
+      sha256 "$(sha aarch64-unknown-linux-static)"
     end
     on_intel do
-      url "$base/$(asset x86_64-unknown-linux-gnu)"
-      sha256 "$(sha x86_64-unknown-linux-gnu)"
+      url "$base/$(asset x86_64-unknown-linux-static)"
+      sha256 "$(sha x86_64-unknown-linux-static)"
     end
   end
 
@@ -66,7 +66,7 @@ RUBY
 [ -f "$formula" ] && cmp -s "$work/formula.rb" "$formula" && exit 0
 
 # Only a changed release is downloaded, to check every file against its checksum.
-for target in aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu; do
+for target in aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-static x86_64-unknown-linux-static; do
   gh release download "$tag" -R rustyardorg/rustyard -p "$(asset "$target")" -D "$work"
   (cd "$work" && shasum -a 256 -c "$(asset "$target").sha256" > /dev/null)
 done
