@@ -1,6 +1,6 @@
 cask "rustyard" do
-  version "0.41.3"
-  sha256 "e407db02efd2293f56ca938196e88f22556bfe3f629bdbfc7547bc64863d40a6"
+  version "0.41.4"
+  sha256 "43dfc39f55e3ca48b8a5d8812372be1b004bee7a385796e130f7aa5bf268cae0"
 
   url "https://github.com/rustyardorg/rustyard/releases/download/v#{version}/Rustyard-v#{version}-macos-universal.zip"
   name "Rustyard"
